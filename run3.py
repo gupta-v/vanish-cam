@@ -43,12 +43,12 @@ FINGERTIP_INDICES = (8, 12, 16, 20)
 def load_meme(path):
     image = cv2.imread(str(path), cv2.IMREAD_COLOR)
     if image is None:
-        raise FileNotFoundError(f"Impossibile leggere l'immagine: {path}")
+        raise FileNotFoundError(f"Unable to read image: {path}")
     return image
 
 
 def open_camera(index=0):
-    """Apre la webcam provando i backend Windows e attende il primo frame."""
+    """Open the webcam trying the Windows backends and wait for the first frame."""
     backends = (
         ("DirectShow", cv2.CAP_DSHOW),
         ("Media Foundation", cv2.CAP_MSMF),
@@ -59,7 +59,7 @@ def open_camera(index=0):
     for backend_name, backend in backends:
         cap = cv2.VideoCapture(index, backend)
         if not cap.isOpened():
-            attempts.append(f"{backend_name}: non disponibile")
+            attempts.append(f"{backend_name}: not available")
             cap.release()
             continue
 
@@ -80,9 +80,9 @@ def open_camera(index=0):
 
     details = "; ".join(attempts)
     raise RuntimeError(
-        "Non riesco a ricevere immagini dalla webcam. "
-        "Chiudi eventuali programmi che la stanno usando e controlla i permessi "
-        f"di Windows. Tentativi: {details}"
+        "Unable to receive images from the webcam. "
+        "Close any programs using it and check the Windows "
+        f"permissions. Attempts: {details}"
     )
 
 
@@ -878,14 +878,14 @@ def run_meme(license_session):
             fmt=pyvirtualcam.PixelFormat.BGR,
             backend="obs",
         )
-        print(f"[WEBCAM VIRTUALE] Attiva: {virtual_camera.device}")
+        print(f"[VIRTUAL WEBCAM] Active: {virtual_camera.device}")
     except Exception as exc:
         cap.release()
         face_landmarker.close()
         hand_landmarker.close()
         raise RuntimeError(
-            "Non riesco ad avviare OBS Virtual Camera. Chiudi OBS Studio o "
-            "disattiva la sua Virtual Camera, quindi riprova."
+            "Unable to start OBS Virtual Camera. Close OBS Studio or "
+            "turn off its Virtual Camera, then try again."
         ) from exc
 
     cv2.namedWindow(WINDOW_NAME, cv2.WINDOW_NORMAL)
@@ -918,7 +918,7 @@ def run_meme(license_session):
                     time.sleep(0.03)
                     continue
                 raise RuntimeError(
-                    "La webcam ha smesso di inviare fotogrammi per circa un secondo."
+                    "The webcam stopped sending frames for about a second."
                 )
             camera_read_failures = 0
 
@@ -1100,7 +1100,7 @@ def run_meme(license_session):
                 cv2.LINE_AA,
             )
 
-            # Lo stesso frame mostrato a schermo viene pubblicato come webcam.
+            # The same frame shown on screen is published as the webcam.
             license_session.ensure_valid()
             virtual_camera.send(frame)
             cv2.imshow(WINDOW_NAME, frame)
